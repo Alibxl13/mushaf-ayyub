@@ -228,8 +228,8 @@ async function startWQ(){
   if(!WQ.asr){
    const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
    T.env.allowLocalModels=false;
-   const MS=['Mustanad/whisper-base-ar-quran-onnx','nael239/tasme3-whisper-base-ar-quran-web','ilmara99/whisper-base-ar-quran-onnx'];let err;
-   for(const m of MS){try{WQ.asr=await T.pipeline('automatic-speech-recognition',m,{dtype:'q8',device:'wasm',progress_callback:p=>{if(rec&&p.status=='progress'&&p.total)$('#rtx').textContent=`Téléchargement du moteur · ${Math.round(100*p.loaded/p.total)} % de ${(p.total/1048576).toFixed(0)} Mo`}});break}catch(e){err=e}}
+   const MS=['nael239/tasme3-whisper-base-ar-quran-web','onnx-community/whisper-base','Mustanad/whisper-base-ar-quran-onnx','ilmara99/whisper-base-ar-quran-onnx'];let err;
+   for(const m of MS){try{WQ.asr=await T.pipeline('automatic-speech-recognition',m,{dtype:'q8',device:'wasm',progress_callback:p=>{if(!rec)return;if(p.status=='progress'&&p.total)$('#rtx').textContent=`Téléchargement du moteur · ${Math.round(100*p.loaded/p.total)} % de ${(p.total/1048576).toFixed(0)} Mo`;else if(p.status=='ready'||p.status=='done')$('#rtx').textContent='Préparation du moteur…'}});break}catch(e){err=e}}
    if(!WQ.asr)throw err||new Error('modèle introuvable');
   }
   if(!rec)return;
@@ -244,12 +244,12 @@ async function startWQ(){
    const rms=Math.sqrt(s/o.length);WQ.buf.push(o);WQ.len+=o.length;
    if(rms>0.012){WQ.sp=true;WQ.sil=0}else WQ.sil+=o.length/16000;
    const du=WQ.len/16000;
-   if((WQ.sp&&WQ.sil>0.55&&du>1.1)||du>8)flushWQ();else if(!WQ.sp&&du>3){WQ.buf=[];WQ.len=0}};
+   if((WQ.sp&&WQ.sil>0.45&&du>1.0)||du>6)flushWQ();else if(!WQ.sp&&du>3){WQ.buf=[];WQ.len=0}};
   src.connect(node);node.connect(g);g.connect(ctx.destination);
   $('#rtx').textContent='Moteur Coran prêt. Je t’écoute…';toast('Moteur Coran actif : tout se passe sur ton téléphone, hors ligne.',3500);
  }catch(e){if(rec){stopRec();toast('Moteur Coran indisponible ('+String(e&&e.message||e).slice(0,70)+'). Repasse sur Dictée Apple dans Réglages, ou réessaie en Wi-Fi.',9000)}}}
 function flushWQ(){const n=WQ.len;if(!n)return;const a=new Float32Array(n);let o=0;for(const b of WQ.buf){a.set(b,o);o+=b.length}WQ.buf=[];WQ.len=0;WQ.sp=false;WQ.sil=0;WQ.q.push(a);if(WQ.q.length>3)WQ.q.shift();pumpWQ()}
-async function pumpWQ(){if(WQ.busy)return;WQ.busy=true;while(WQ.q.length&&rec){const a=WQ.q.shift();try{$('#rbar i').style.background='#1c8a4e';const r=await WQ.asr(a,{language:'arabic',task:'transcribe'});$('#rbar i').style.background='';const ws=((r&&r.text)||'').trim().split(/\s+/).filter(Boolean);for(const w of ws){if(!rec)break;rec.last=w;feed(w);if(rec)rtx()}}catch(e){}}WQ.busy=false}
+async function pumpWQ(){if(WQ.busy)return;WQ.busy=true;while(WQ.q.length&&rec){const a=WQ.q.shift();try{$('#rbar i').style.background='#1c8a4e';let r;try{r=await WQ.asr(a)}catch(e1){r=await WQ.asr(a,{language:'arabic',task:'transcribe'})}$('#rbar i').style.background='';const ws=((r&&r.text)||'').trim().split(/\s+/).filter(Boolean);for(const w of ws){if(!rec)break;rec.last=w;feed(w);if(rec)rtx()}if(!ws.length&&rec)$('#rtx').textContent=($('#rtx').textContent||'')+' ·'}catch(e){if(!WQ.err){WQ.err=1;toast('Erreur moteur : '+String(e&&e.message||e).slice(0,90),7000)}}}WQ.busy=false}
 self.__rt={f:w=>feed(w),st:()=>rec&&{v:rec.v,wi:rec.wi,ok:rec.ok,tot:rec.tot},wq:{push:a=>{WQ.q.push(a);pumpWQ()},s:()=>({ready:!!WQ.asr,q:WQ.q.length})}};
 // accueil
 let tab='s';const norm=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9\u0621-\u064a]/g,'').replace(/[أإآٱ]/g,'ا');
