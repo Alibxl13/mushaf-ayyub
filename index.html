@@ -149,7 +149,7 @@ let ig=0;const go=n=>{setCur(n);ig=Date.now()+350;sc.scrollTo({left:-(n-1)*sc.cl
 sc.addEventListener('scroll',()=>{if(Date.now()<ig)return;const n=Math.min(604,Math.max(1,Math.round(Math.abs(sc.scrollLeft)/sc.clientWidth)+1));if(n!=cur)setCur(n)},{passive:true});
 addEventListener('resize',()=>{size();if(!$('#read').hidden)go(cur)});
 addEventListener('keydown',e=>{if($('#read').hidden||$('#d').open)return;if(e.key=='ArrowLeft'&&cur<604)go(cur+1);if(e.key=='ArrowRight'&&cur>1)go(cur-1)});
-let wl=null;const relock=async()=>{try{if(!$('#read').hidden&&st.awake!==false&&'wakeLock'in navigator){wl?.release?.();wl=await navigator.wakeLock.request('screen')}else{wl?.release?.();wl=null}}catch{}};document.addEventListener('visibilitychange',()=>{document.visibilityState=='visible'&&relock()});const open=n=>{$('#read').hidden=false;$('#home').hidden=true;document.body.className='reading full'+(st.hifz?' hifz':'');size();go(n);relock()};
+let wl=null;const relock=async()=>{try{if(!$('#read').hidden&&st.awake!==false&&'wakeLock'in navigator){wl?.release?.();wl=await navigator.wakeLock.request('screen')}else{wl?.release?.();wl=null}}catch{}};document.addEventListener('visibilitychange',()=>{document.visibilityState=='visible'&&relock()});const open=n=>{$('#read').hidden=false;$('#home').hidden=true;document.body.className='reading'+(st.hifz?' hifz':'');size();go(n);relock();if(!st.h1){st.h1=1;save();setTimeout(()=>toast('Le micro en haut te fait réciter de mémoire, façon Tarteel. L\u2019œil voile le texte. Touche la page pour masquer les barres.',7000),600)}};
 const paint=()=>$$('#sc [data-v]').forEach(e=>{const v=+e.dataset.v;e.classList.toggle('sel',v===sel||!!(lp&&v>=lp.a&&v<=lp.b)||v===nowV)});
 // audio
 let lp=null,nowV=null,srcU='',gap=0,want=0;
