@@ -106,10 +106,11 @@ h3{font-size:13px;margin:26px 0 6px;font-weight:700;text-transform:uppercase;let
 .ab.on{color:var(--go);box-shadow:inset 0 0 0 2px var(--go);border-radius:999px}
 #tr{padding:2px 12px 8px;font-size:13px;color:var(--soft);line-height:1.45}
 #tr.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#calbar{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:8;display:flex;gap:10px;max-width:520px;margin:auto}
-#calbar .cgo{flex:1;min-height:76px;border-radius:24px;background:var(--go);color:var(--ongo);display:grid;justify-items:center;align-content:center;gap:3px;font:inherit;box-shadow:var(--shadow)}
-#calbar .cgo b{font-size:19px}#calbar .cgo small{opacity:.8;font-size:12.5px}
-#calbar .cx{min-height:76px;padding:0 16px;border-radius:24px;background:var(--card);font:inherit;font-weight:600;color:var(--soft)}
+#calbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:9;display:flex;gap:8px;max-width:520px;margin:auto}
+#calbar .cgo{flex:1;min-height:52px;border-radius:999px;background:var(--go);color:var(--ongo);display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;box-shadow:var(--shadow)}
+#calbar .cgo b{font-size:16px}#calbar .cgo small{opacity:.8;font-size:11.5px}
+#calbar .cx{min-height:52px;padding:0 14px;border-radius:999px;background:var(--card);font:inherit;font-weight:600;font-size:13px;color:var(--soft)}
+.caling #mini,.caling #act{display:none!important}
 </style></head><body>
 <main id="home">
 <div style="display:flex;justify-content:flex-end;margin:0 -10px -34px"><button class="ib" data-a="settings" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
@@ -289,7 +290,7 @@ const list=()=>{$$('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dat
 $('#q').addEventListener('input',list);
 let TRp=null;const pick=v=>{sel=v;paint();const a=$('#act');a.hidden=v===null;if(v!==null){const[s,n]=key(v);$('#an').textContent=`${S[s-1].n}, verset ${n}`;$('#ae').textContent=s-1==st.s&&known(v)?'Calé':'Début estimé'}const e=$('#tr');e.classList.add('clamp');if(v!==null&&st.tr!==false){e.hidden=false;e.textContent='…';(TRp??=fetch('fr.json').then(r=>r.json()).catch(()=>null)).then(T=>{if(sel!==v)return;if(T)e.textContent=T[v];else{e.hidden=true}})}else e.hidden=true;};
 let CAL=null;
-const calUI=()=>{const c=$('#calbar');if(!CAL){c.hidden=true;return}c.hidden=false;const[sx,n]=key(CAL.v);$('#cgt').textContent='Verset '+n};
+const calUI=()=>{const c=$('#calbar');document.body.classList.toggle('caling',!!CAL);if(!CAL){c.hidden=true;return}c.hidden=false;const[sx,n]=key(CAL.v);$('#cgt').textContent='Verset '+n};
 const calRun=async()=>{const sN=st.s;if(!srcU)await load(sN,0,true);else{au.currentTime=0;au.playbackRate=st.rate;au.play().catch(()=>{})}
  lp=null;clearTimeout(gap);gap=0;CAL={v:S[sN].v0};pick(null);calUI();
  toast('Écoute : dès qu’il commence le verset affiché, appuie sur le gros bouton. La basmala passe avant le verset 1.',7000)};
