@@ -2,8 +2,8 @@
  "name": "Mushaf Ayyub",
  "short_name": "Ayyub",
  "lang": "fr",
- "start_url": "./",
- "scope": "./",
+ "start_url": "/mushaf-ayyub/",
+ "scope": "/mushaf-ayyub/",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#ffffff",
@@ -20,5 +20,6 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "id": "/mushaf-ayyub/"
 }
