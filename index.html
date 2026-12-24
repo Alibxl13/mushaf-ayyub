@@ -300,8 +300,10 @@ async function autoCal(){
  if(!D||D>1260)return toast("Sourate trop longue pour l'analyse sur téléphone. Cale à la main les versets que tu travailles.",6000);
  toast("Analyse de l'enregistrement… quelques secondes.",9000);
  try{
-  const r=await fetch(srcU);if(!r.ok)throw new Error('http');
-  const ab=await r.arrayBuffer();
+  let ab;
+  if(have.has(srcU)){const bl=await idb('get',srcU);ab=await bl.arrayBuffer()}
+  else if(srcU.startsWith('own')){const bl=await idb('get',srcU);ab=await bl.arrayBuffer()}
+  else{const u=srcU.startsWith('http')?srcU:AR+encodeURI(srcU);const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);ab=await r.arrayBuffer()}
   const C=new (self.AudioContext||self.webkitAudioContext)();
   const buf=await C.decodeAudioData(ab);C.close();
   const sr=buf.sampleRate,d0=buf.getChannelData(0),hop=Math.round(sr*0.02),M=Math.floor(d0.length/hop);
