@@ -309,10 +309,13 @@ async function autoCal(){
   const sr=buf.sampleRate,d0=buf.getChannelData(0),hop=Math.round(sr*0.02),M=Math.floor(d0.length/hop);
   const rms=new Float32Array(M);
   for(let i=0;i<M;i++){let a=0;const o=i*hop;for(let j=0;j<hop;j+=4){const x=d0[o+j];a+=x*x}rms[i]=Math.sqrt(a/(hop/4))}
-  const srt=Float32Array.from(rms).sort(),med=srt[Math.floor(M*0.75)],th=Math.max(0.003,med*0.09);
-  const sil=[];let a0=-1;
-  for(let i=0;i<M;i++){if(rms[i]<th){if(a0<0)a0=i}else if(a0>=0){if((i-a0)*0.02>=0.28)sil.push([a0*0.02,i*0.02]);a0=-1}}
-  if(a0>=0&&(M-a0)*0.02>=0.28)sil.push([a0*0.02,M*0.02]);
+  const srt=Float32Array.from(rms).sort(),q=x=>srt[Math.min(M-1,Math.floor(M*x))],lo=q(0.08),hi=q(0.85);
+  const det=th=>{const o=[];let a0=-1;
+   for(let i=0;i<M;i++){if(rms[i]<th){if(a0<0)a0=i}else if(a0>=0){if((i-a0)*0.02>=0.26)o.push([a0*0.02,i*0.02]);a0=-1}}
+   if(a0>=0&&(M-a0)*0.02>=0.26)o.push([a0*0.02,M*0.02]);return o};
+  let th=Math.max(0.003,lo+0.12*(hi-lo)),sil=det(th),bs=Math.abs(sil.length-N);
+  for(const k of [0.2,0.3,0.45,0.65]){const t2=Math.max(0.003,lo+k*(hi-lo)),s2=det(t2),d2=Math.abs(s2.length-N);
+   if(s2.length>=2&&(sil.length<2||d2<bs)){th=t2;sil=s2;bs=d2}}
   let t0=0;for(let i=0;i<M;i++)if(rms[i]>=th){t0=i*0.02;break}
   let t1=D;for(let i=M-1;i>=0;i--)if(rms[i]>=th){t1=i*0.02;break}
   const pre=sil.filter(x=>x[0]>t0&&x[1]<Math.min(t0+45,D*0.35));
@@ -337,7 +340,7 @@ async function autoCal(){
   for(const kk in picks){const t=picks[kk];if(A[kk]===undefined||1){A[kk]=+t.toFixed(2);n++}}
   if(v0t!=null)A[0]=+v0t.toFixed(2);
   save();
-  toast(`Calage automatique : ${n} versets sur ${K} alignés sur de vraies pauses${v0t!=null?", début calé après la basmala":""}.`,6500);
+  toast(n?`Calage automatique : ${n} versets sur ${K} alignés sur de vraies pauses${v0t!=null?", début calé après la basmala":""}.`:"L'enregistrement est trop bruité pour l'analyse. Utilise le calage en une écoute, au bouton — infaillible.",6500);
  }catch(e){toast("Cette version ne permet pas l'analyse depuis l'appli (serveur). Utilise Caler le passage à la main.",7000)}
 }
 const nudge=d=>{if(sOf(sel)!=st.s||!srcU)return toast("Lance d'abord la sourate, par exemple avec Écouter d'ici.");const t=Math.max(0,at(sel)+d);an()[sel-S[st.s].v0]=+t.toFixed(2);save();au.currentTime=t;au.play().catch(()=>{});pick(sel)};const adj=(v,dt)=>{const k=v-S[st.s].v0,e=at(v);an()[k]=Math.max(0,+(e+dt).toFixed(2));save()};
