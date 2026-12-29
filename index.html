@@ -195,7 +195,7 @@ let last=-1;const PG=P.map(p=>p.split('|').map(r=>{if(/^[hb]/.test(r))return{k:r
 const vp=[];PG.forEach((p,i)=>p.forEach(r=>r.k=='t'&&r.g.forEach(([v,,a])=>{if(!a)vp[v]??=i+1})));S.forEach(s=>s.p=vp[s.v0]);
 const firstV=n=>{for(const r of PG[n-1])if(r.k=='t')return r.g.find(x=>!x[2])[0]},pageS=n=>{const h=PG[n-1].find(r=>r.k=='h');const v=firstV(n);return h&&PG[n-1][0]===h?h.s-1:sOf(v)},juzOf=n=>{let j=30;while(j>1&&JZ[j-1]>n)j--;return j};
 // état
-let st={page:1,theme:'light',rate:1,ver:{},anch:{},marks:[],s:0,t:0,next:true,hifz:false,log:{}};try{Object.assign(st,JSON.parse(localStorage.getItem('ayyub')||'{}'))}catch{}if(st.theme=='auto')st.theme='light';if(!st.hifzS){st.hifzS={64:'c'};for(let i=66;i<114;i++)st.hifzS[i]='a'}
+let st={page:1,theme:'light',rate:1,ver:{},anch:{},marks:[],s:0,t:0,next:true,hifz:false,log:{}};try{Object.assign(st,JSON.parse(localStorage.getItem('ayyub')||'{}'))}catch{}if(st.theme=='auto')st.theme='light';if(!st.hifzS){st.hifzS={}}if(!st.hz2){st.hz2=1;st.hifzS[59]='c';for(let i=60;i<114;i++)st.hifzS[i]='a'}
 let sv;const save=()=>{clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem('ayyub',JSON.stringify(st))}catch{}},250)};
 const db=new Promise(r=>{try{const o=indexedDB.open('ayyub',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch{r(null)}});
 const idb=async(m,...a)=>{const d=await db;if(!d)throw 0;return new Promise((r,j)=>{const t=d.transaction('f',m=='get'||m=='getAllKeys'?'readonly':'readwrite'),q=t.objectStore('f')[m](...a);q.onsuccess=()=>r(q.result);q.onerror=t.onabort=()=>j(q.error)})};
