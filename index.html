@@ -164,6 +164,7 @@ button:active{filter:brightness(.88);transition:filter .03s}
 #mini:not(.on) [data-a=play]{order:-1}
 #mini.on{justify-content:space-between;gap:0}
 .reading:not(.full) .pg header{opacity:0}
+@media(pointer:fine){#sc{cursor:grab}#sc.drag{cursor:grabbing}}
 .hly .sely{background:rgba(142,180,235,.42)}
 .hly .ply{background:rgba(216,181,131,.42)}
 </style></head><body>
@@ -244,7 +245,13 @@ const dkey=dt=>dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate();const set
 let ig=0;const go=n=>{setCur(n);ig=Date.now()+350;sc.scrollTo({left:-(n-1)*sc.clientWidth,behavior:'instant'})};
 sc.addEventListener('scroll',()=>{if(Date.now()<ig)return;const n=Math.min(604,Math.max(1,Math.round(Math.abs(sc.scrollLeft)/sc.clientWidth)+1));if(n!=cur)setCur(n)},{passive:true});
 addEventListener('resize',()=>{size();if(!$('#read').hidden)go(cur)});
-addEventListener('keydown',e=>{if($('#read').hidden||$('#d').open)return;if(e.key=='ArrowLeft'&&cur<604)go(cur+1);if(e.key=='ArrowRight'&&cur>1)go(cur-1)});
+addEventListener('keydown',e=>{if($('#read').hidden||$('#d').open)return;if(e.key=='ArrowLeft'){e.preventDefault();if(cur<604)go(cur+1)}if(e.key=='ArrowRight'){e.preventDefault();if(cur>1)go(cur-1)}});
+{let px=0,py=0,sx=0,dr=0,pid=-1,jd=0;
+sc.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button!=0)return;pid=e.pointerId;px=e.clientX;py=e.clientY;sx=sc.scrollLeft;dr=0});
+sc.addEventListener('pointermove',e=>{if(e.pointerId!=pid)return;const dx=e.clientX-px;if(!dr){if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(e.clientY-py))return;dr=1;try{sc.setPointerCapture(pid)}catch{}sc.style.scrollSnapType='none';sc.classList.add('drag');ig=Date.now()+9e9}sc.scrollLeft=sx-dx});
+const fin=e=>{if(e.pointerId!=pid)return;pid=-1;if(!dr)return;dr=0;jd=1;sc.classList.remove('drag');const W=sc.clientWidth,dx=e.clientX-px;let n=cur;if(dx>W*.12&&cur<604)n=cur+1;else if(dx<-W*.12&&cur>1)n=cur-1;setCur(n);ig=Date.now()+600;sc.scrollTo({left:-(n-1)*W,behavior:'smooth'});setTimeout(()=>{sc.style.scrollSnapType=''},500)};
+sc.addEventListener('pointerup',fin);sc.addEventListener('pointercancel',fin);
+sc.addEventListener('click',e=>{if(jd){jd=0;e.stopPropagation();e.preventDefault()}},true)}
 let wl=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('.ab');if(!b)return;b._t=setTimeout(()=>{b._l=1;act.abg()},550)},true);document.addEventListener('pointerup',e=>{const b=e.target.closest('.ab');if(!b)return;clearTimeout(b._t);if(b._l){b._l=0;const h=ev=>{ev.stopPropagation();ev.preventDefault();document.removeEventListener('click',h,true)};document.addEventListener('click',h,true);setTimeout(()=>document.removeEventListener('click',h,true),400)}},true);
 const relock=async()=>{try{if(!$('#read').hidden&&st.awake!==false&&'wakeLock'in navigator){wl?.release?.();wl=await navigator.wakeLock.request('screen')}else{wl?.release?.();wl=null}}catch{}};document.addEventListener('visibilitychange',()=>{document.visibilityState=='visible'&&relock()});const open=n=>{$('#read').hidden=false;$('#home').hidden=true;document.body.className='reading'+(st.hifz?' hifz':'');size();go(n);relock()};
 const paint=()=>{const av=lp&&!lp.t&&!au.paused?lp.cv:nowV,H=st.hl||{},im=IMG();
